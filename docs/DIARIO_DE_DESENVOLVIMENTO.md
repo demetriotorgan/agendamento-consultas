@@ -52,3 +52,32 @@ Copie este modelo para uma nova entrada no início de cada sessão de desenvolvi
 - Implementar a identificação de intenção e testar o formato estruturado resultante.
 - Integrar agendamento/cancelamento ao `AppointmentService`.
 - Adicionar persistência e testes comportamentais conforme o escopo do produto for definido.
+
+## 2026-12-01 — Primeira integração de intenção com OpenRouter
+
+### Objetivo
+- Conectar a classificação da intenção do usuário ao LLM via OpenRouter e validar o fluxo inicial de agendamento.
+
+### Trabalho realizado
+- Criado `src/services/OpenRouterService.ts`, usando `ChatOpenAI` com a URL da API OpenRouter e resposta estruturada com `providerStrategy` e schema Zod.
+- Ligado o nó `identifyIntent` ao serviço do modelo; o prompt fornece a lista de profissionais e orienta a extração de intenção, profissional, data, paciente e motivo.
+- Atualizado `buildAppointmentGraph` e a factory para receber as dependências do modelo e do serviço de agendamentos.
+- Atualizado o cenário E2E de agendamento para verificar `intent === 'schedule'` e `actionSuccess === true`.
+- Atualizadas as dependências LangChain/LangGraph e adicionada a dependência de desenvolvimento TypeScript.
+- No estado revisado nesta sessão, `.env.example` consta como removido.
+
+### Decisões e justificativas
+- Usar resposta estruturada permite que o grafo encaminhe o fluxo com base em `intent`, em vez de depender de interpretação de texto livre.
+- A configuração seleciona modelos OpenRouter que suportam o formato de resposta estruturado exigido pelo fluxo.
+- A injeção do serviço de agendamento prepara o grafo para a integração real, mas os nós de agendamento e cancelamento ainda não o utilizam.
+
+### Validação
+- Comando: não informado nesta sessão.
+- Resultado: conforme informado durante o desenvolvimento, o primeiro teste passou e o LLM identificou a intenção de agendamento. A asserção `actionSuccess` ainda não comprova a criação de um agendamento, pois o nó correspondente continua retornando sucesso simulado.
+- O cenário E2E de cancelamento ainda verifica apenas o status HTTP; suas asserções de intenção e resultado permanecem comentadas.
+
+### Pendências / próximos passos
+- Corrigir o contrato de erro em `OpenRouterService`: o tratamento de exceção atualmente retorna `sucess: true`, o que pode fazer o nó interpretar uma falha como sucesso.
+- Conectar `AppointmentService` aos nós de agendamento e cancelamento e validar criação, disponibilidade e cancelamento com testes comportamentais.
+- Reforçar os testes de cancelamento e de intenção desconhecida; considerar uma forma determinística de testar o nó sem depender de chamadas reais ao LLM.
+- Confirmar se a remoção de `.env.example` foi intencional e documentar as variáveis necessárias, incluindo `OPENROUTER_API_KEY`.
