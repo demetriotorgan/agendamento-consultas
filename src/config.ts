@@ -1,36 +1,16 @@
 export type ModelConfig = {
   apiKey: string;
-  httpReferer: string;
-  xTitle: string;
-
-  provider: {
-    sort: {
-      by: string;
-      partition: string;
-    };
-  };
-
   models: string[];
   temperature: number;
 };
+console.assert(process.env.GROQ_API_KEY, 'GROQ_API_KEY is not set in environment variables');
 
-console.assert(process.env.OPENROUTER_API_KEY, 'OPENROUTER_API_KEY is not set in environment variables');
 
-//Importante o modelo usado deve retornar a resposta no formato JSON, caso contrário o fluxo de agendamento não funcionará corretamente.
-//O modelo deve possuir o Supported parameters: "response_format" e "response_format_instructions" para que o LangChain possa gerar a resposta no formato correto.
+// O modelo qwen/qwen3.8-27b suporta JSON Schema Mode (best-effort) no Groq,
+// o que permite ao LangChain gerar a resposta estruturada via providerStrategy.
+// Campos opcionais no schema exigem o modo best-effort (strict: false).
 export const config: ModelConfig = {
-  apiKey: process.env.OPENROUTER_API_KEY!,
-  httpReferer: '',
-  xTitle: 'IA Devs - Prompt Chaining Article Generator',
-  models: [
-    'nvidia/nemotron-3.5-super-vl:free',
-    'liquid/lfm-3-1.7b:free'    
-  ],
-  provider: {
-    sort: {
-      by: 'throughput', // Route to model with highest throughput (fastest response)
-      partition: 'none',
-    },
-  },
+  apiKey: process.env.GROQ_API_KEY!,
+  models: ['qwen/qwen3.8-27b'],
   temperature: 0.7,
 };

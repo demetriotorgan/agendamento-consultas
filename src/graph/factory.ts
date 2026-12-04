@@ -1,10 +1,10 @@
 import { config } from '../config.ts';
 import { AppointmentService } from '../services/appointmentService.ts';
-import { OpenRouterService } from '../services/OpenRouterService.ts';
+import { GroqService } from '../services/GroqService.ts';
 import { buildAppointmentGraph } from './graph.ts';
 
 export function buildGraph() {
-  const llmClient = new OpenRouterService(config);
+  const llmClient = new GroqService(config);
   const appointmentService = new AppointmentService();
   return buildAppointmentGraph(llmClient, appointmentService);
 }

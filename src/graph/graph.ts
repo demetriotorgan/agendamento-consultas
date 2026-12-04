@@ -13,7 +13,7 @@ import { createIdentifyIntentNode} from "./nodes/identifyIntentNode.ts";
 import { createMessageGeneratorNode } from "./nodes/messageGeneratorNode.ts";
 
 import { z } from "zod/v3";
-import { OpenRouterService } from "../services/OpenRouterService.ts";
+import { GroqService } from "../services/GroqService.ts";
 import { AppointmentService } from "../services/appointmentService.ts";
 
 const AppointmentStateAnnotation = z.object({
@@ -38,7 +38,7 @@ const AppointmentStateAnnotation = z.object({
 
 export type GraphState = z.infer<typeof AppointmentStateAnnotation>;
 
-export function buildAppointmentGraph(llmClient: OpenRouterService, appointmentService: AppointmentService) {
+export function buildAppointmentGraph(llmClient: GroqService, appointmentService: AppointmentService) {
 
 
   // Build workflow graph
@@ -46,9 +46,9 @@ export function buildAppointmentGraph(llmClient: OpenRouterService, appointmentS
     stateSchema: AppointmentStateAnnotation,
   })
     .addNode('identifyIntent', createIdentifyIntentNode(llmClient))
-    .addNode('schedule', createSchedulerNode())
-    .addNode('cancel', createCancellerNode())
-    .addNode('message', createMessageGeneratorNode())
+    .addNode('schedule', createSchedulerNode(appointmentService))
+    .addNode('cancel', createCancellerNode(appointmentService))
+    .addNode('message', createMessageGeneratorNode(llmClient))
 
     // Flow
     .addEdge(START, 'identifyIntent')

@@ -1,31 +1,39 @@
 import { getSystemPrompt, getUserPromptTemplate, IntentSchema } from '../../prompts/v1/identifyIntent.ts';
 import { professionals } from '../../services/appointmentService.ts';
-import { OpenRouterService } from '../../services/OpenRouterService.ts';
+import { GroqService } from '../../services/GroqService.ts';
 import type { GraphState } from '../graph.ts';
 
-export function createIdentifyIntentNode(llmClient:OpenRouterService) {
+export function createIdentifyIntentNode(llmClient: GroqService) {
   return async (state: GraphState): Promise<Partial<GraphState>> => {
-    console.log(`🔍 Identifying intent...`, llmClient);
-   const input = state.messages.at(-1)!.text;
+    console.log(`🔍 Identifying intent...`);
+    const input = state.messages.at(-1)!.text;
 
     try {
+
       const systemPrompt = getSystemPrompt(professionals);
       const userPrompt = getUserPromptTemplate(input);
-      const result = await llmClient.generateStrutured(userPrompt, systemPrompt, IntentSchema);
+      console.log('🧪 SystemPrompt enviado:', systemPrompt);
+      console.log('🧪 UserPrompt enviado:', userPrompt);
+      console.log('🧩 Schema enviado ao Groq:', JSON.stringify(IntentSchema, null, 2));
 
-      if(!result.sucess){
+      const result = await llmClient.generateStructured(userPrompt, systemPrompt, IntentSchema);
+
+      if (!result.success) {
         console.error('❌ Error in identifyIntent node:', result.error);
-        return{
+        return {
           intent: 'unknown',
-          error: result.error
-        }
+          error: result.error,
+        };
       }
 
-      const itentData = result.data!
-      console.log(`✅ Intent identified: ${itentData.intent}`, itentData); 
+      // logo após o service chamar o Groq e receber o structuredResponse
+      console.log('📦 RAW structuredResponse:', JSON.stringify(result, null, 2));
+
+      const intentData = result.data; // ⬅️ sem `!`, sugar: já é não-nulo aqui
+      console.log(`✅ Intent identified: ${intentData.intent}`, intentData);
       return {
         ...state,
-        ...itentData
+        ...intentData,
       };
     } catch (error) {
       console.error('❌ Error in identifyIntent node:', error);
